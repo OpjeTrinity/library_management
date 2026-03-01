@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>University Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1814;
+    --surface2: #231f1a;
+    --gold: #c9a84c;
+    --gold-light: #e2c97e;
+    --cream: #f0e8d8;
+    --muted: #6b6357;
+    --text: #e8e0d0;
+    --red: #c94c4c;
+    --green: #4cad6e;
+    --blue: #4c88c9;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid #2e2820;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .logo span { color: var(--cream); font-weight: 600; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  nav button:hover { background: var(--surface2); color: var(--text); }
+  nav button.active { background: var(--gold); color: #1a1510; font-weight: 600; }
+
+  /* ── LAYOUT ── */
+  main { flex: 1; padding: 32px; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--cream); margin-bottom: 8px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+  /* ── STATS CARDS ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid #2e2820;
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.gold::before  { background: var(--gold); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.blue::before  { background: var(--blue); }
+  .stat-card.red::before   { background: var(--red); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--cream); }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── SECTION GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid #2e2820;
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .panel-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid #2e2820;
+    font-weight: 500;
+  }
+  td {
+    padding: 12px;
+    font-size: 0.875rem;
+    border-bottom: 1px solid #201d18;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-green  { background: rgba(76,173,110,0.15); color: var(--green); }
+  .badge-red    { background: rgba(201,76,76,0.15);  color: var(--red); }
+  .badge-gold   { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .badge-blue   { background: rgba(76,136,201,0.15); color: var(--blue); }
+  .badge-grey   { background: rgba(107,99,87,0.2);   color: var(--muted); }
+
+  /* ── FORMS ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid #2e2820;
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  select option { background: var(--surface); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 10px 20px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--gold); color: #1a1510; }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-danger  { background: rgba(201,76,76,0.15); color: var(--red); border: 1px solid rgba(201,76,76,0.3); }
+  .btn-danger:hover  { background: rgba(201,76,76,0.3); }
+  .btn-success { background: rgba(76,173,110,0.15); color: var(--green); border: 1px solid rgba(76,173,110,0.3); }
+  .btn-success:hover { background: rgba(76,173,110,0.3); }
+  .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+  .btn-icon { padding: 8px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .search-bar input { max-width: 320px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid #2e2820;
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    animation: fadeIn 0.25s ease;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--cream); }
+  .close-btn { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; line-height: 1; }
+  .close-btn:hover { color: var(--text); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--gold);
+    color: var(--cream);
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    nav button { padding: 8px 10px; font-size: 0.78rem; }
+    .logo { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">📚 <span>UniLib</span> System</div>
+  <nav>
+    <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button onclick="showPage('books', this)">Books</button>
+    <button onclick="showPage('members', this)">Members</button>
+    <button onclick="showPage('transactions', this)">Transactions</button>
+    <button onclick="showPage('fines', this)">Fines</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- PAGE: DASHBOARD -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="page-dashboard" class="page active">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Overview of library operations</p>
+
+    <div class="stats">
+      <div class="stat-card gold">
+        <div class="stat-label">Total Books</div>
+        <div class="stat-value" id="stat-books">8</div>
+        <div class="stat-sub">Across all categories</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Active Members</div>
+        <div class="stat-value" id="stat-members">7</div>
+        <div class="stat-sub">Students & Faculty</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Books Issued</div>
+        <div class="stat-value" id="stat-issued">4</div>
+        <div class="stat-sub">Currently checked out</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Overdue Books</div>
+        <div class="stat-value" id="stat-overdue">0</div>
+        <div class="stat-sub">Past due date</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Recently Issued</span>
+        </div>
+        <table>
+          <thead><tr><th>Book</th><th>Member</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody id="recent-issues"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Books by Category</span>
+        </div>
+        <table>
+          <thead><tr><th>Category</th><th>Books</th><th>Available</th></tr></thead>
+          <tbody id="category-summary"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- PAGE: BOOKS -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="page-books" class="page">
+    <h1>Books</h1>
+    <p class="subtitle">Manage the library book inventory</p>
+
+    <div class="search-bar">
+      <input type="text" id="book-search" placeholder="Search by title or author..." oninput="renderBooks()"/>
+      <select id="book-category-filter" onchange="renderBooks()">
+        <option value="">All Categories</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('modal-add-book')">+ Add Book</button>
+    </div>
+
+    <div class="panel" style="padding:0;overflow:hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th><th>Author</th><th>Category</th>
+            <th>Year</th><th>Total</th><th>Available</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="books-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- PAGE: MEMBERS -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="page-members" class="page">
+    <h1>Members</h1>
+    <p class="subtitle">Students and faculty registered in the library</p>
+
+    <div class="search-bar">
+      <input type="text" id="member-search" placeholder="Search by name or department..." oninput="renderMembers()"/>
+      <select id="member-type-filter" onchange="renderMembers()">
+        <option value="">All Types</option>
+        <option value="Student">Student</option>
+        <option value="Faculty">Faculty</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('modal-add-member')">+ Add Member</button>
+    </div>
+
+    <div class="panel" style="padding:0;overflow:hidden;">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Type</th><th>Department</th><th>Email</th><th>Status</th><th>Books</th></tr>
+        </thead>
+        <tbody id="members-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- PAGE: TRANSACTIONS -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="page-transactions" class="page">
+    <h1>Transactions</h1>
+    <p class="subtitle">Issue and return records</p>
+
+    <div class="search-bar">
+      <button class="btn btn-primary" onclick="openModal('modal-issue-book')">📤 Issue Book</button>
+      <button class="btn btn-success" onclick="openModal('modal-return-book')" style="margin-left:4px;">📥 Return Book</button>
+    </div>
+
+    <div class="panel" style="padding:0;overflow:hidden;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Status</th></tr>
+        </thead>
+        <tbody id="transactions-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- PAGE: FINES -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="page-fines" class="page">
+    <h1>Fines</h1>
+    <p class="subtitle">Track and collect overdue fines (₹5 per day)</p>
+
+    <div class="stats" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px;">
+      <div class="stat-card gold">
+        <div class="stat-label">Total Fines</div>
+        <div class="stat-value" id="fine-total">₹0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Collected</div>
+        <div class="stat-value" id="fine-paid">₹0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="fine-pending">₹0</div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0;overflow:hidden;">
+      <table>
+        <thead>
+          <tr><th>Member</th><th>Book</th><th>Days Late</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="fines-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODALS -->
+<!-- ══════════════════════════════════════════════════════════ -->
+
+<!-- Add Book -->
+<div class="modal-overlay" id="modal-add-book">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Book</span>
+      <button class="close-btn" onclick="closeModal('modal-add-book')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Title</label><input id="ab-title" placeholder="Book title"/></div>
+      <div class="form-group"><label>Author</label><input id="ab-author" placeholder="Author name"/></div>
+      <div class="form-group"><label>ISBN</label><input id="ab-isbn" placeholder="978-..."/></div>
+      <div class="form-group"><label>Category</label>
+        <select id="ab-category">
+          <option>Computer Science</option><option>Mathematics</option>
+          <option>Physics</option><option>Literature</option><option>Engineering</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Publisher</label><input id="ab-publisher" placeholder="Publisher"/></div>
+      <div class="form-group"><label>Year</label><input id="ab-year" type="number" placeholder="2024"/></div>
+      <div class="form-group"><label>Total Copies</label><input id="ab-copies" type="number" value="1" min="1"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add-book')" style="background:var(--surface2);color:var(--text);">Cancel</button>
+      <button class="btn btn-primary" onclick="addBook()">Add Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member -->
+<div class="modal-overlay" id="modal-add-member">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Member</span>
+      <button class="close-btn" onclick="closeModal('modal-add-member')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>First Name</label><input id="am-first" placeholder="First name"/></div>
+      <div class="form-group"><label>Last Name</label><input id="am-last" placeholder="Last name"/></div>
+      <div class="form-group"><label>Email</label><input id="am-email" placeholder="email@uni.edu"/></div>
+      <div class="form-group"><label>Phone</label><input id="am-phone" placeholder="Phone number"/></div>
+      <div class="form-group"><label>Type</label>
+        <select id="am-type"><option>Student</option><option>Faculty</option></select>
+      </div>
+      <div class="form-group"><label>Department</label><input id="am-dept" placeholder="Department"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add-member')" style="background:var(--surface2);color:var(--text);">Cancel</button>
+      <button class="btn btn-primary" onclick="addMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Issue Book -->
+<div class="modal-overlay" id="modal-issue-book">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Issue Book</span>
+      <button class="close-btn" onclick="closeModal('modal-issue-book')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Select Book</label><select id="ib-book"></select></div>
+      <div class="form-group full"><label>Select Member</label><select id="ib-member"></select></div>
+      <div class="form-group"><label>Issue Date</label><input id="ib-issue-date" type="date"/></div>
+      <div class="form-group"><label>Due Date</label><input id="ib-due-date" type="date"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-issue-book')" style="background:var(--surface2);color:var(--text);">Cancel</button>
+      <button class="btn btn-primary" onclick="issueBook()">Issue Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Return Book -->
+<div class="modal-overlay" id="modal-return-book">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Return Book</span>
+      <button class="close-btn" onclick="closeModal('modal-return-book')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Select Issued Record</label><select id="rb-issue"></select></div>
+      <div class="form-group full"><label>Return Date</label><input id="rb-return-date" type="date"/></div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">Fine of ₹5/day will be applied if returned after due date.</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-return-book')" style="background:var(--surface2);color:var(--text);">Cancel</button>
+      <button class="btn btn-success" onclick="returnBook()">Confirm Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════
+const db = {
+  categories: [
+    { id:1, name:'Computer Science' },
+    { id:2, name:'Mathematics' },
+    { id:3, name:'Physics' },
+    { id:4, name:'Literature' },
+    { id:5, name:'Engineering' },
+  ],
+  books: [
+    { id:1, title:'Database System Concepts',            author:'Abraham Silberschatz', category:'Computer Science', year:2019, total:4, available:3 },
+    { id:2, title:'Introduction to Algorithms',          author:'Thomas Cormen',         category:'Computer Science', year:2022, total:3, available:2 },
+    { id:3, title:'Calculus: Early Transcendentals',     author:'James Stewart',         category:'Mathematics',      year:2015, total:5, available:5 },
+    { id:4, title:'Nineteen Eighty-Four',                author:'George Orwell',         category:'Literature',       year:1949, total:2, available:2 },
+    { id:5, title:'Algorithms (4th Edition)',             author:'Robert Sedgewick',      category:'Computer Science', year:2011, total:3, available:3 },
+    { id:6, title:'Physics for Scientists and Engineers',author:'Raymond Serway',        category:'Physics',          year:2013, total:4, available:4 },
+    { id:7, title:'The C Programming Language',          author:'Dennis Ritchie',        category:'Computer Science', year:1988, total:3, available:2 },
+    { id:8, title:'Computer Networks',                   author:'Andrew Tanenbaum',      category:'Computer Science', year:2010, total:3, available:3 },
+  ],
+  members: [
+    { id:1, first:'Arjun',    last:'Sharma',   email:'arjun.sharma@uni.edu',   phone:'9876543210', type:'Student', dept:'Computer Science', status:'Active' },
+    { id:2, first:'Priya',    last:'Nair',     email:'priya.nair@uni.edu',     phone:'9876543211', type:'Student', dept:'Mathematics',      status:'Active' },
+    { id:3, first:'Rahul',    last:'Verma',    email:'rahul.verma@uni.edu',    phone:'9876543212', type:'Student', dept:'Physics',          status:'Active' },
+    { id:4, first:'Sneha',    last:'Pillai',   email:'sneha.pillai@uni.edu',   phone:'9876543213', type:'Student', dept:'Computer Science', status:'Active' },
+    { id:5, first:'Dr. Ajay', last:'Menon',    email:'ajay.menon@uni.edu',     phone:'9876543214', type:'Faculty', dept:'Computer Science', status:'Active' },
+    { id:6, first:'Dr. Lata', last:'Krishnan', email:'lata.krishnan@uni.edu',  phone:'9876543215', type:'Faculty', dept:'Mathematics',      status:'Active' },
+    { id:7, first:'Kiran',    last:'Das',      email:'kiran.das@uni.edu',      phone:'9876543216', type:'Student', dept:'Engineering',      status:'Active' },
+    { id:8, first:'Meera',    last:'Thomas',   email:'meera.thomas@uni.edu',   phone:'9876543217', type:'Student', dept:'Literature',       status:'Inactive' },
+  ],
+  transactions: [
+    { id:1, bookId:1, memberId:1, issueDate:'2025-01-05', dueDate:'2025-01-19', returnDate:'2025-01-18', status:'Returned' },
+    { id:2, bookId:2, memberId:2, issueDate:'2025-01-10', dueDate:'2025-01-24', returnDate:'2025-01-30', status:'Returned' },
+    { id:3, bookId:7, memberId:3, issueDate:'2025-01-12', dueDate:'2025-01-26', returnDate:'2025-01-25', status:'Returned' },
+    { id:4, bookId:3, memberId:4, issueDate:'2025-01-15', dueDate:'2025-01-29', returnDate:null,         status:'Issued' },
+    { id:5, bookId:5, memberId:5, issueDate:'2025-01-20', dueDate:'2025-02-03', returnDate:null,         status:'Issued' },
+    { id:6, bookId:6, memberId:6, issueDate:'2025-01-22', dueDate:'2025-02-05', returnDate:null,         status:'Issued' },
+    { id:7, bookId:8, memberId:7, issueDate:'2025-02-01', dueDate:'2025-02-15', returnDate:null,         status:'Issued' },
+    { id:8, bookId:4, memberId:8, issueDate:'2025-02-03', dueDate:'2025-02-17', returnDate:'2025-02-16', status:'Returned' },
+  ],
+  fines: [
+    { id:1, transactionId:2, memberId:2, daysLate:6, amount:30, date:'2025-01-30', status:'Paid' },
+  ],
+  nextBookId: 9,
+  nextMemberId: 9,
+  nextTransId: 9,
+  nextFineId: 2,
+};
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function getBook(id)   { return db.books.find(b => b.id === id); }
+function getMember(id) { return db.members.find(m => m.id === id); }
+function fmtDate(d)    { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function today()       { return new Date().toISOString().split('T')[0]; }
+
+function toast(msg, color='var(--gold)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = color;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function openModal(id) {
+  if (id === 'modal-issue-book') populateIssueModal();
+  if (id === 'modal-return-book') populateReturnModal();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  const issued = db.transactions.filter(t => t.status === 'Issued').length;
+  const today_str = today();
+  const overdue = db.transactions.filter(t => t.status === 'Issued' && t.dueDate < today_str).length;
+  const active = db.members.filter(m => m.status === 'Active').length;
+
+  document.getElementById('stat-books').textContent   = db.books.length;
+  document.getElementById('stat-members').textContent = active;
+  document.getElementById('stat-issued').textContent  = issued;
+  document.getElementById('stat-overdue').textContent = overdue;
+
+  // Recent issues
+  const recent = [...db.transactions].sort((a,b)=>b.id-a.id).slice(0,5);
+  document.getElementById('recent-issues').innerHTML = recent.map(t => {
+    const b = getBook(t.bookId), m = getMember(t.memberId);
+    const badge = t.status === 'Issued'
+      ? `<span class="badge badge-gold">Issued</span>`
+      : `<span class="badge badge-grey">Returned</span>`;
+    return `<tr>
+      <td>${b ? b.title.slice(0,22)+'…' : ''}</td>
+      <td>${m ? m.first+' '+m.last : ''}</td>
+      <td>${fmtDate(t.dueDate)}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+
+  // Category summary
+  const catMap = {};
+  db.books.forEach(b => {
+    catMap[b.category] = catMap[b.category] || {total:0, avail:0};
+    catMap[b.category].total += b.total;
+    catMap[b.category].avail += b.available;
+  });
+  document.getElementById('category-summary').innerHTML = Object.entries(catMap).map(([cat, d]) =>
+    `<tr><td>${cat}</td><td>${d.total}</td><td>${d.avail}</td></tr>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+// BOOKS
+// ══════════════════════════════════════════
+function renderBooks() {
+  const q = document.getElementById('book-search')?.value.toLowerCase() || '';
+  const cat = document.getElementById('book-category-filter')?.value || '';
+
+  // Populate filter
+  const sel = document.getElementById('book-category-filter');
+  if (sel && sel.options.length <= 1) {
+    db.categories.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.name; o.textContent = c.name;
+      sel.appendChild(o);
+    });
+  }
+
+  const filtered = db.books.filter(b =>
+    (b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) &&
+    (!cat || b.category === cat)
+  );
+
+  document.getElementById('books-table').innerHTML = filtered.map(b => {
+    const availBadge = b.available > 0
+      ? `<span class="badge badge-green">${b.available} avail</span>`
+      : `<span class="badge badge-red">Unavailable</span>`;
+    return `<tr>
+      <td><strong style="color:var(--cream)">${b.title}</strong></td>
+      <td>${b.author}</td>
+      <td><span class="badge badge-grey">${b.category}</span></td>
+      <td>${b.year}</td>
+      <td>${b.total}</td>
+      <td>${availBadge}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteBook(${b.id})">Delete</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No books found</td></tr>';
+}
+
+function addBook() {
+  const title = document.getElementById('ab-title').value.trim();
+  const author = document.getElementById('ab-author').value.trim();
+  if (!title || !author) { toast('Please fill in Title and Author', 'var(--red)'); return; }
+  const copies = parseInt(document.getElementById('ab-copies').value) || 1;
+  db.books.push({
+    id: db.nextBookId++,
+    title,
+    author,
+    isbn: document.getElementById('ab-isbn').value,
+    category: document.getElementById('ab-category').value,
+    publisher: document.getElementById('ab-publisher').value,
+    year: parseInt(document.getElementById('ab-year').value) || new Date().getFullYear(),
+    total: copies,
+    available: copies,
+  });
+  closeModal('modal-add-book');
+  renderAll();
+  toast('✅ Book added successfully!');
+}
+
+function deleteBook(id) {
+  if (!confirm('Delete this book?')) return;
+  db.books = db.books.filter(b => b.id !== id);
+  renderAll();
+  toast('Book deleted', 'var(--red)');
+}
+
+// ══════════════════════════════════════════
+// MEMBERS
+// ══════════════════════════════════════════
+function renderMembers() {
+  const q = document.getElementById('member-search')?.value.toLowerCase() || '';
+  const type = document.getElementById('member-type-filter')?.value || '';
+
+  const filtered = db.members.filter(m =>
+    (`${m.first} ${m.last}`.toLowerCase().includes(q) || m.dept.toLowerCase().includes(q)) &&
+    (!type || m.type === type)
+  );
+
+  document.getElementById('members-table').innerHTML = filtered.map(m => {
+    const bookCount = db.transactions.filter(t => t.memberId === m.id && t.status === 'Issued').length;
+    const statusBadge = m.status === 'Active'
+      ? `<span class="badge badge-green">Active</span>`
+      : `<span class="badge badge-red">Inactive</span>`;
+    const typeBadge = m.type === 'Faculty'
+      ? `<span class="badge badge-blue">Faculty</span>`
+      : `<span class="badge badge-grey">Student</span>`;
+    return `<tr>
+      <td><strong style="color:var(--cream)">${m.first} ${m.last}</strong></td>
+      <td>${typeBadge}</td>
+      <td>${m.dept}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${m.email}</td>
+      <td>${statusBadge}</td>
+      <td>${bookCount > 0 ? `<span class="badge badge-gold">${bookCount} out</span>` : '—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No members found</td></tr>';
+}
+
+function addMember() {
+  const first = document.getElementById('am-first').value.trim();
+  const last  = document.getElementById('am-last').value.trim();
+  const email = document.getElementById('am-email').value.trim();
+  if (!first || !last || !email) { toast('Please fill required fields', 'var(--red)'); return; }
+  db.members.push({
+    id: db.nextMemberId++, first, last, email,
+    phone: document.getElementById('am-phone').value,
+    type: document.getElementById('am-type').value,
+    dept: document.getElementById('am-dept').value,
+    status: 'Active',
+  });
+  closeModal('modal-add-member');
+  renderAll();
+  toast('✅ Member added!');
+}
+
+// ══════════════════════════════════════════
+// TRANSACTIONS
+// ══════════════════════════════════════════
+function renderTransactions() {
+  document.getElementById('transactions-table').innerHTML = [...db.transactions].reverse().map(t => {
+    const b = getBook(t.bookId), m = getMember(t.memberId);
+    const statusBadge = t.status === 'Issued'
+      ? `<span class="badge badge-gold">Issued</span>`
+      : `<span class="badge badge-green">Returned</span>`;
+    const today_str = today();
+    const isOverdue = t.status === 'Issued' && t.dueDate < today_str;
+    return `<tr>
+      <td style="color:var(--muted)">#${t.id}</td>
+      <td>${b ? b.title.slice(0,25) : '—'}</td>
+      <td>${m ? m.first+' '+m.last : '—'}</td>
+      <td>${fmtDate(t.issueDate)}</td>
+      <td style="color:${isOverdue ? 'var(--red)' : 'inherit'}">${fmtDate(t.dueDate)}${isOverdue?' ⚠️':''}</td>
+      <td>${fmtDate(t.returnDate)}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No transactions</td></tr>';
+}
+
+function populateIssueModal() {
+  document.getElementById('ib-issue-date').value = today();
+  const due = new Date(); due.setDate(due.getDate()+14);
+  document.getElementById('ib-due-date').value = due.toISOString().split('T')[0];
+
+  document.getElementById('ib-book').innerHTML = db.books
+    .filter(b => b.available > 0)
+    .map(b => `<option value="${b.id}">${b.title} (${b.available} avail)</option>`).join('');
+
+  document.getElementById('ib-member').innerHTML = db.members
+    .filter(m => m.status === 'Active')
+    .map(m => `<option value="${m.id}">${m.first} ${m.last} (${m.type})</option>`).join('');
+}
+
+function issueBook() {
+  const bookId   = parseInt(document.getElementById('ib-book').value);
+  const memberId = parseInt(document.getElementById('ib-member').value);
+  const issueDate = document.getElementById('ib-issue-date').value;
+  const dueDate   = document.getElementById('ib-due-date').value;
+
+  const book = getBook(bookId);
+  if (!book || book.available < 1) { toast('Book not available', 'var(--red)'); return; }
+
+  db.transactions.push({ id:db.nextTransId++, bookId, memberId, issueDate, dueDate, returnDate:null, status:'Issued' });
+  book.available--;
+  closeModal('modal-issue-book');
+  renderAll();
+  toast('📤 Book issued successfully!');
+}
+
+function populateReturnModal() {
+  document.getElementById('rb-return-date').value = today();
+  const issued = db.transactions.filter(t => t.status === 'Issued');
+  document.getElementById('rb-issue').innerHTML = issued.map(t => {
+    const b = getBook(t.bookId), m = getMember(t.memberId);
+    return `<option value="${t.id}">#${t.id} — ${b?.title} → ${m?.first} ${m?.last} (due: ${t.dueDate})</option>`;
+  }).join('') || '<option disabled>No issued books</option>';
+}
+
+function returnBook() {
+  const issueId = parseInt(document.getElementById('rb-issue').value);
+  const returnDate = document.getElementById('rb-return-date').value;
+  const t = db.transactions.find(x => x.id === issueId);
+  if (!t) { toast('Record not found', 'var(--red)'); return; }
+
+  t.status = 'Returned';
+  t.returnDate = returnDate;
+  const book = getBook(t.bookId);
+  if (book) book.available++;
+
+  // auto-fine if late
+  if (returnDate > t.dueDate) {
+    const msDay = 86400000;
+    const daysLate = Math.round((new Date(returnDate) - new Date(t.dueDate)) / msDay);
+    const amount = daysLate * 5;
+    db.fines.push({ id:db.nextFineId++, transactionId:issueId, memberId:t.memberId, daysLate, amount, date:returnDate, status:'Unpaid' });
+    toast(`📥 Returned. Fine of ₹${amount} applied for ${daysLate} late day(s).`, 'var(--red)');
+  } else {
+    toast('📥 Book returned successfully!', 'var(--green)');
+  }
+  closeModal('modal-return-book');
+  renderAll();
+}
+
+// ══════════════════════════════════════════
+// FINES
+// ══════════════════════════════════════════
+function renderFines() {
+  let total = 0, paid = 0, pending = 0;
+  db.fines.forEach(f => { total += f.amount; if (f.status==='Paid') paid += f.amount; else pending += f.amount; });
+  document.getElementById('fine-total').textContent   = '₹'+total;
+  document.getElementById('fine-paid').textContent    = '₹'+paid;
+  document.getElementById('fine-pending').textContent = '₹'+pending;
+
+  document.getElementById('fines-table').innerHTML = [...db.fines].reverse().map(f => {
+    const m = getMember(f.memberId);
+    const t = db.transactions.find(x => x.id === f.transactionId);
+    const b = t ? getBook(t.bookId) : null;
+    const badge = f.status === 'Paid'
+      ? `<span class="badge badge-green">Paid</span>`
+      : `<span class="badge badge-red">Unpaid</span>`;
+    const btn = f.status === 'Unpaid'
+      ? `<button class="btn btn-success btn-sm" onclick="payFine(${f.id})">Mark Paid</button>`
+      : '—';
+    return `<tr>
+      <td>${m ? m.first+' '+m.last : '—'}</td>
+      <td>${b ? b.title.slice(0,20)+'…' : '—'}</td>
+      <td>${f.daysLate} days</td>
+      <td>₹${f.amount}</td>
+      <td>${fmtDate(f.date)}</td>
+      <td>${badge}</td>
+      <td>${btn}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No fines recorded</td></tr>';
+}
+
+function payFine(id) {
+  const f = db.fines.find(x => x.id === id);
+  if (f) { f.status = 'Paid'; renderAll(); toast('✅ Fine marked as paid!', 'var(--green)'); }
+}
+
+// ══════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════
+function renderAll() {
+  renderDashboard();
+  renderBooks();
+  renderMembers();
+  renderTransactions();
+  renderFines();
+}
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
