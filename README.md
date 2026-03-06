@@ -38,7 +38,7 @@ Before you begin, make sure you have the following installed:
 
 **Option B — Clone with Git** (if you have Git installed):
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git
+git clone https://github.com/OpjeTrinity/library_management.git
 ```
 Replace `YOUR-USERNAME` and `YOUR-REPO-NAME` with the actual values.
 
